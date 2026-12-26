@@ -1,0 +1,47 @@
+name: Publish Alfa1 temp
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble, release, update site, cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -lh alfa1.part.*
+          cat alfa1.part.aa alfa1.part.ab alfa1.part.ac alfa1.part.ad alfa1.part.ae alfa1.part.af alfa1.part.ag alfa1.part.ah alfa1.part.ai alfa1.part.aj alfa1.part.ak alfa1.part.al > GrimorioDND-Alfa1.apk
+          ls -lh GrimorioDND-Alfa1.apk
+          sha256sum GrimorioDND-Alfa1.apk
+          test "$(stat -c%s GrimorioDND-Alfa1.apk)" = "247203270"
+          gh release delete alfa1 --yes --cleanup-tag || true
+          gh release create alfa1 GrimorioDND-Alfa1.apk --title "Grimório D&D — Alfa 1" --notes "Primeira versão alfa pública do Grimório D&D para Android (v0.39.88). Baixe GrimorioDND-Alfa1.apk e instale no celular Android. Como é uma versão alfa fora da Play Store, o Android pode pedir permissão para instalar apps de fontes desconhecidas."
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          url = 'https://github.com/guilherme-liborio/grimorio-dnd-site/releases/download/alfa1/GrimorioDND-Alfa1.apk'
+          reps = [
+              ('href="#baixar"', f'href="{url}"'),
+              ('Em testes fechados · em breve para Android', 'Alfa 1 disponível · para Android'),
+              ('Em breve para Android', 'Alfa 1 para Android'),
+              ('Baixar em breve', 'Baixar Alfa 1 (APK)'),
+              ('O Grimório ainda está em testes fechados. Assim que a primeira versão pública sair, o download vai aparecer aqui.', 'A Alfa 1 já está disponível para download. Instale o APK no seu Android e comece a aventura — por ser uma versão alfa fora da Play Store, o Android pode pedir permissão para instalar apps de fontes desconhecidas.'),
+          ]
+          for old, new in reps:
+              n = s.count(old)
+              print(old, n)
+              assert n > 0, old
+              s = s.replace(old, new)
+          p.write_text(s, encoding='utf-8')
+          PY
+          rm alfa1.part.* GrimorioDND-Alfa1.apk .github/workflows/publish-alfa1-temp.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publica Alfa 1: atualiza download e remove partes temporarias"
+          git push
+          gh release view alfa1
