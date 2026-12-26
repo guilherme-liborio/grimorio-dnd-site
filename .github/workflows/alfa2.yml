@@ -20,33 +20,32 @@ jobs:
       - name: Atualizar index.html para Alfa 2
         run: |
           python3 - <<'PY'
-          import pathlib
+          import pathlib, re
           p = pathlib.Path('index.html')
           s = p.read_text(encoding='utf-8')
-          pares = [
-            ('releases/download/alfa1/GrimorioDND-Alfa1.apk', 'releases/download/alfa2/GrimorioDND-Alfa2.apk'),
-            ('ALFA 1 EM TESTE (V0.39.88)', 'ALFA 2 EM TESTE'),
-            ('Alfa 1 em teste (v0.39.88)', 'Alfa 2 em teste'),
-            ('Alfa 1 (v0.39.88)', 'Alfa 2'),
-            ('A Alfa 1 está em teste e o APK está disponível para baixar nesta página. Haverá atualizações para melhorias.', 'A Alfa 2 está em teste, com melhorias e aberturas novas, e o APK está disponível para baixar nesta página. Haverá atualizações para melhorias.'),
-            ('Alfa 1, no momento em teste. Haverá atualizações para melhorias.', 'Alfa 2, no momento em teste, com melhorias e aberturas novas. Haverá atualizações para melhorias.'),
-            ('Alfa 1 em teste:', 'Alfa 2 em teste:'),
-            ('GrimorioDND-Alfa1.apk', 'GrimorioDND-Alfa2.apk'),
-            ('FEEDBACK DA ALFA 1', 'FEEDBACK DA ALFA 2'),
-            ('Downloads do APK Alfa 1', 'Downloads do APK Alfa 2'),
-            ('Contador de downloads do APK Alfa 1', 'Contador de downloads do APK Alfa 2'),
-            ('Aba Combate abre sem travar, inclusive nas fichas antigas', 'Melhorias gerais e correções em relação à Alfa 1'),
-            ('Retrato do personagem aparecendo em todas as abas', 'Aberturas novas do app'),
-            ('Rolagem do Inventário lisa, sem cards sobrepostos', 'Alfa 2 em teste no Android'),
-            ('Artes de escudo, manto, capa e botas corrigidas', 'Ajustes e melhorias de uso nas abas'),
-            ('Peso da mochila sem contar o pacote duas vezes', 'Instale por cima da Alfa 1 para manter suas fichas'),
-          ]
-          for antigo, novo in pares:
-              if antigo not in s:
-                  raise SystemExit('Trecho nao encontrado: ' + antigo)
-              s = s.replace(antigo, novo)
-          if 'GrimorioDND-Alfa1.apk' in s or 'ALFA 1 EM TESTE' in s:
-              raise SystemExit('Ainda restou referencia principal a Alfa 1')
+          def troca(antigo, novo, obrigatorio=False):
+              global s
+              s2, n = re.subn(re.escape(antigo), novo, s, flags=re.IGNORECASE)
+              print(n, antigo, '->', novo)
+              if obrigatorio and n == 0:
+                  raise SystemExit('Trecho obrigatorio nao encontrado: ' + antigo)
+              s = s2
+          troca('releases/download/alfa1/GrimorioDND-Alfa1.apk', 'releases/download/alfa2/GrimorioDND-Alfa2.apk', True)
+          troca('A Alfa 1 está em teste e o APK está disponível para baixar nesta página. Haverá atualizações para melhorias.', 'A Alfa 2 está em teste, com melhorias e aberturas novas, e o APK está disponível para baixar nesta página. Haverá atualizações para melhorias.')
+          troca('Alfa 1, no momento em teste. Haverá atualizações para melhorias.', 'Alfa 2, no momento em teste, com melhorias e aberturas novas. Haverá atualizações para melhorias.')
+          s = re.sub(r'\s*\(v0\.39\.88\)', '', s, flags=re.IGNORECASE)
+          s = re.sub(r'Alfa 1(?![0-9])', 'Alfa 2', s)
+          s = re.sub(r'ALFA 1(?![0-9])', 'ALFA 2', s)
+          s = s.replace('GrimorioDND-Alfa1.apk', 'GrimorioDND-Alfa2.apk')
+          troca('Aba Combate abre sem travar, inclusive nas fichas antigas', 'Melhorias gerais e correções em relação à Alfa 1')
+          troca('Retrato do personagem aparecendo em todas as abas', 'Aberturas novas do app')
+          troca('Rolagem do Inventário lisa, sem cards sobrepostos', 'Alfa 2 em teste no Android')
+          troca('Artes de escudo, manto, capa e botas corrigidas', 'Ajustes e melhorias de uso nas abas')
+          troca('Peso da mochila sem contar o pacote duas vezes', 'Instale por cima da Alfa 1 para manter suas fichas')
+          if 'releases/download/alfa2/GrimorioDND-Alfa2.apk' not in s:
+              raise SystemExit('Link Alfa 2 ausente')
+          if 'v0.39.88' in s.lower():
+              raise SystemExit('Versao antiga ainda presente')
           p.write_text(s, encoding='utf-8')
           print('index.html atualizado para Alfa 2')
           PY
