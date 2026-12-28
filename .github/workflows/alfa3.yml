@@ -1,0 +1,64 @@
+name: Publicar Alfa 3 (temporario)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remontar APK e conferir SHA-256
+        run: |
+          ls -l alfa3.part.*
+          test "$(ls alfa3.part.* | wc -l)" = "13"
+          cat alfa3.part.00 alfa3.part.01 alfa3.part.02 alfa3.part.03 alfa3.part.04 alfa3.part.05 alfa3.part.06 alfa3.part.07 alfa3.part.08 alfa3.part.09 alfa3.part.10 alfa3.part.11 alfa3.part.12 > GrimorioDND-Alfa3.apk
+          ls -l GrimorioDND-Alfa3.apk
+          echo "d9d40b5ff2e189d9d86eea735cb13a74dce08dd1a9ba59ba3cc95944fa794356  GrimorioDND-Alfa3.apk" | sha256sum -c -
+      - name: Publicar Release alfa3
+        run: |
+          NOTES="Alfa 3 em teste para Android (v0.39.93), publicada em 28 de dezembro de 2026. Correcoes de textos cortados, Inventario sem travar, barra de rolagem e descricoes. Havera atualizacoes para melhorias. SHA-256 do APK: d9d40b5ff2e189d9d86eea735cb13a74dce08dd1a9ba59ba3cc95944fa794356"
+          if gh release view alfa3 >/dev/null 2>&1; then
+            gh release upload alfa3 GrimorioDND-Alfa3.apk --clobber
+            gh release edit alfa3 --title "Grimório D&D — Alfa 3" --notes "$NOTES" --latest
+          else
+            gh release create alfa3 GrimorioDND-Alfa3.apk --title "Grimório D&D — Alfa 3" --notes "$NOTES" --latest
+          fi
+          gh release view alfa3
+      - name: Atualizar index.html e limpar temporarios
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          def troca(velho, novo):
+              global s
+              assert velho in s, 'nao achei: ' + velho
+              s = s.replace(velho, novo)
+          troca('ALFA 2 EM TESTE', 'ALFA 3 EM TESTE')
+          troca('releases/download/alfa2/GrimorioDND-Alfa2.apk', 'releases/download/alfa3/GrimorioDND-Alfa3.apk')
+          troca('<h3>Alfa 2 — em teste</h3>', '<h3>Alfa 3 — em teste</h3>')
+          troca('Publicada em 26 de dezembro de 2026 para teste no Android. Esta versão corrige a ficha que não rolava, o botão de voltar que fechava o app, os textos cortados e o Inventário que travava. Contem no feedback o que achou e o que quebrou.', 'Publicada em 28 de dezembro de 2026 para teste no Android. Traz correções de textos cortados, o Inventário sem travar, barra de rolagem e descrições. Haverá atualizações para melhorias — conte no feedback o que achou e o que quebrou.')
+          troca('grimorio-dnd-alfa1', 'grimorio-dnd-alfa3')
+          troca('Feedback%20Alfa%201', 'Feedback%20Alfa%203')
+          troca('Contar como foi na Alfa 1', 'Contar como foi na Alfa 3')
+          s = s.replace('Alfa 2', 'Alfa 3').replace('Alfa2', 'Alfa3').replace('alfa2', 'alfa3')
+          assert 'ALFA 3 EM TESTE · ANDROID' in s
+          assert 'releases/download/alfa3/GrimorioDND-Alfa3.apk' in s
+          assert 'Alfa 3 — em teste' in s
+          assert '28 de dezembro de 2026' in s
+          assert 'grimorio-dnd-alfa3' in s
+          assert 'Alfa 2' not in s and 'alfa2' not in s and 'alfa1' not in s
+          p.write_text(s, encoding='utf-8')
+          print('index.html atualizado')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q alfa3.part.* .github/workflows/alfa3.yml
+          git add index.html
+          git status --short
+          git commit -m "Publica Alfa 3 em teste e remove arquivos temporarios"
+          git push
+          ls -la
