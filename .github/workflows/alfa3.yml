@@ -37,19 +37,21 @@ jobs:
               global s
               assert velho in s, 'nao achei: ' + velho
               s = s.replace(velho, novo)
-          troca('ALFA 2 EM TESTE', 'ALFA 3 EM TESTE')
+          troca('Alfa 2 em teste · Android', 'Alfa 3 em teste · Android')
           troca('releases/download/alfa2/GrimorioDND-Alfa2.apk', 'releases/download/alfa3/GrimorioDND-Alfa3.apk')
           troca('<h3>Alfa 2 — em teste</h3>', '<h3>Alfa 3 — em teste</h3>')
           troca('Publicada em 26 de dezembro de 2026 para teste no Android. Esta versão corrige a ficha que não rolava, o botão de voltar que fechava o app, os textos cortados e o Inventário que travava. Contem no feedback o que achou e o que quebrou.', 'Publicada em 28 de dezembro de 2026 para teste no Android. Traz correções de textos cortados, o Inventário sem travar, barra de rolagem e descrições. Haverá atualizações para melhorias — conte no feedback o que achou e o que quebrou.')
           troca('grimorio-dnd-alfa1', 'grimorio-dnd-alfa3')
+          troca('/alfa1/total', '/alfa3/total')
           troca('Feedback%20Alfa%201', 'Feedback%20Alfa%203')
           troca('Contar como foi na Alfa 1', 'Contar como foi na Alfa 3')
           s = s.replace('Alfa 2', 'Alfa 3').replace('Alfa2', 'Alfa3').replace('alfa2', 'alfa3')
-          assert 'ALFA 3 EM TESTE · ANDROID' in s
+          assert 'Alfa 3 em teste · Android' in s
           assert 'releases/download/alfa3/GrimorioDND-Alfa3.apk' in s
           assert 'Alfa 3 — em teste' in s
           assert '28 de dezembro de 2026' in s
           assert 'grimorio-dnd-alfa3' in s
+          assert '/alfa3/total' in s
           assert 'Alfa 2' not in s and 'alfa2' not in s and 'alfa1' not in s
           p.write_text(s, encoding='utf-8')
           print('index.html atualizado')
