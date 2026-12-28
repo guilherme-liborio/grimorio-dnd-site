@@ -12,14 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Remontar APK e conferir SHA-256
         run: |
-          ls -l alfa3.part.*
           test "$(ls alfa3.part.* | wc -l)" = "13"
           cat alfa3.part.00 alfa3.part.01 alfa3.part.02 alfa3.part.03 alfa3.part.04 alfa3.part.05 alfa3.part.06 alfa3.part.07 alfa3.part.08 alfa3.part.09 alfa3.part.10 alfa3.part.11 alfa3.part.12 > GrimorioDND-Alfa3.apk
           ls -l GrimorioDND-Alfa3.apk
           echo "d9d40b5ff2e189d9d86eea735cb13a74dce08dd1a9ba59ba3cc95944fa794356  GrimorioDND-Alfa3.apk" | sha256sum -c -
       - name: Publicar Release alfa3
         run: |
-          NOTES="Alfa 3 em teste para Android (v0.39.93), publicada em 28 de dezembro de 2026. Correcoes de textos cortados, Inventario sem travar, barra de rolagem e descricoes. Havera atualizacoes para melhorias. SHA-256 do APK: d9d40b5ff2e189d9d86eea735cb13a74dce08dd1a9ba59ba3cc95944fa794356"
+          NOTES="Alfa 3 em teste para Android (v0.39.93), publicada em 28 de dezembro de 2026. Correções de textos cortados, Inventário sem travar, barra de rolagem e descrições. Haverá atualizações para melhorias. SHA-256 do APK: d9d40b5ff2e189d9d86eea735cb13a74dce08dd1a9ba59ba3cc95944fa794356"
           if gh release view alfa3 >/dev/null 2>&1; then
             gh release upload alfa3 GrimorioDND-Alfa3.apk --clobber
             gh release edit alfa3 --title "Grimório D&D — Alfa 3" --notes "$NOTES" --latest
@@ -37,22 +36,17 @@ jobs:
               global s
               assert velho in s, 'nao achei: ' + velho
               s = s.replace(velho, novo)
-          troca('Alfa 2 em teste · Android', 'Alfa 3 em teste · Android')
-          troca('releases/download/alfa2/GrimorioDND-Alfa2.apk', 'releases/download/alfa3/GrimorioDND-Alfa3.apk')
-          troca('<h3>Alfa 2 — em teste</h3>', '<h3>Alfa 3 — em teste</h3>')
-          troca('Publicada em 26 de dezembro de 2026 para teste no Android. Esta versão corrige a ficha que não rolava, o botão de voltar que fechava o app, os textos cortados e o Inventário que travava. Contem no feedback o que achou e o que quebrou.', 'Publicada em 28 de dezembro de 2026 para teste no Android. Traz correções de textos cortados, o Inventário sem travar, barra de rolagem e descrições. Haverá atualizações para melhorias — conte no feedback o que achou e o que quebrou.')
-          troca('grimorio-dnd-alfa1', 'grimorio-dnd-alfa3')
-          troca('/alfa1/total', '/alfa3/total')
+          troca('Alfa 2, no momento em teste, com melhorias e aberturas novas. Haverá atualizações para melhorias.', 'Alfa 3 em teste (28 de dezembro de 2026), com correções de textos cortados, Inventário sem travar, barra de rolagem e descrições. Haverá atualizações para melhorias.')
+          troca('26 de dezembro de 2026', '28 de dezembro de 2026')
+          troca('Melhorias gerais e correções em relação à Alfa 1', 'Correções de textos cortados e descrições')
+          troca('Alfa 2 em teste no Android', 'Inventário sem travar e barra de rolagem')
+          troca('Instale por cima da Alfa 1 para manter suas fichas', 'Alfa 3 em teste no Android — instale por cima para manter suas fichas')
           troca('Feedback%20Alfa%201', 'Feedback%20Alfa%203')
-          troca('Contar como foi na Alfa 1', 'Contar como foi na Alfa 3')
-          s = s.replace('Alfa 2', 'Alfa 3').replace('Alfa2', 'Alfa3').replace('alfa2', 'alfa3')
-          assert 'Alfa 3 em teste · Android' in s
-          assert 'releases/download/alfa3/GrimorioDND-Alfa3.apk' in s
-          assert 'Alfa 3 — em teste' in s
-          assert '28 de dezembro de 2026' in s
-          assert 'grimorio-dnd-alfa3' in s
-          assert '/alfa3/total' in s
-          assert 'Alfa 2' not in s and 'alfa2' not in s and 'alfa1' not in s
+          troca('/alfa1/total', '/alfa3/total')
+          s = s.replace('ALFA 2', 'ALFA 3').replace('Alfa 2', 'Alfa 3').replace('Alfa2', 'Alfa3').replace('alfa2', 'alfa3')
+          for esperado in ['Alfa 3 em teste · Android', 'releases/download/alfa3/GrimorioDND-Alfa3.apk', 'Alfa 3 em teste (28 de dezembro de 2026)', 'textos cortados', 'Inventário sem travar', 'barra de rolagem', 'descrições', 'Haverá atualizações para melhorias', 'FEEDBACK DA ALFA 3', 'Feedback%20Alfa%203', '/alfa3/total', 'Downloads do APK Alfa 3']:
+              assert esperado in s, 'faltou: ' + esperado
+          assert 'Alfa 2' not in s and 'Alfa2' not in s and 'alfa2' not in s and 'ALFA 2' not in s and 'alfa1' not in s
           p.write_text(s, encoding='utf-8')
           print('index.html atualizado')
           PY
